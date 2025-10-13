@@ -78,7 +78,7 @@ Report bugs via GitHub Issues!
 
 ## Roadmap
 
-- **v0.2**: Multi-turn context, better TTS.
+- **v1.2**: Better UI
 
 
 ## License

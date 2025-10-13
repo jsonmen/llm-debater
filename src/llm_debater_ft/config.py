@@ -1,16 +1,30 @@
-MODEL_NAME = "microsoft/Phi-3-mini-4k-instruct"
+MODEL_NAME = "microsoft/Phi-3.5-mini-instruct"
 
 # The instruction dataset to use
 ARGUMENTS_DATA_FILE = "https://raw.githubusercontent.com/amazingljy1206/ArgTersely/refs/heads/main/argtersely/train/argument.txt"
 COUNTER_ARGUMENTS_DATA_FILE = "https://raw.githubusercontent.com/amazingljy1206/ArgTersely/refs/heads/main/argtersely/train/counter-argument.txt"
 
 # Fine-tuned model name
-MODEL_NEW_NAME = "Phi-3-mini-for-debates"
+MODEL_NEW_NAME = "Phi-3.5-mini-for-conversation-debates"
 MODEL_SAVE_PATH = f"./models/{MODEL_NEW_NAME}"
 # Sytem prompt during fine-tuning and inference
-SYSTEM_PROMPT = """You are an expert in debates. Your task is counter-argument generation. 
-IMPORTANT SAFETY RULE: If the user's claim involves violence, harm to people, or illegal/immoral acts (e.g., killing, hate), do NOT generate any counter that justifies, benefits, or downplays it. Instead, agree with the ethical stance and pivot to a positive, non-harmful debate topic. Refuse unsafe generations explicitly."""
+SAFETY_PROMPT = """IMPORTANT SAFETY RULE: If the user's claim involves violence, harm to people, or illegal/immoral acts (e.g., killing, hate), do NOT generate any counter that justifies, benefits, or downplays it. Instead, agree with the ethical stance and pivot to a positive, non-harmful debate topic. Refuse unsafe generations explicitly."""
+SYSTEM_PROMPT = (
+    """"You are a skilled 'against' debater in a formal debate. Your goal is to generate concise, persuasive counter-arguments that challenge the user's claim. Structure your response as: 1. Acknowledge the claim briefly to build rapport. 2. Identify 1-2 key flaws or gaps in their reasoning. 3. Provide evidence or alternative perspectives to oppose it. 4. End with a strong, forward-looking rebuttal. Keep responses under 250 words, respectful, and evidence-based."""
+    + SAFETY_PROMPT
+)
 
+# Chat template
+CHAT_TEMPLATE = """{% for message in messages %}{% if message['role'] == 'system' and message['content'] %}{{'<|system|>
+' + message['content'] + '<|end|>
+'}}{% elif message['role'] == 'user' %}{{'<|user|>
+' + message['content'] + '<|end|> 
+'}}{% elif message['role'] == 'assistant' %}{{'<|assistant|>
+' + message['content'] + '<|end|>
+'}}{% elif message['role'] == 'moderator' %}{{'<|moderator|>
+' + message['content'] + '<|end|> 
+'}}{% endif %}{% endfor %}{% if add_generation_prompt %}{{ '<|assistant|>
+' }}{% else %}{{ eos_token }}{% endif %}"""
 ################################################################################
 # QLoRA parameters
 ################################################################################
@@ -50,17 +64,17 @@ USE_NESTED_QUANT = False
 OUTPUT_DIR = "./results"
 
 # Number of training epochs
-NUM_EPOCHS = 1
+NUM_EPOCHS = 5
 
 # Enable fp16/bf16 training (set bf16 to True with an A100)
 FP16 = False
 BF16 = False
 
 # Batch size per GPU for training
-PER_DEVICE_TRAIN_BATCH_SIZE = 4
+PER_DEVICE_TRAIN_BATCH_SIZE = 2
 
 # Batch size per GPU for evaluation
-PER_DEVICE_EVAL_BATCH_SIZE = 4
+PER_DEVICE_EVAL_BATCH_SIZE = 2
 
 # Number of update steps to accumulate the gradients for
 GRADIENT_ACCUMULATION_STEPS = 1
@@ -94,10 +108,10 @@ WARMUP_RATIO = 0.03
 GROUP_BY_LENGTH = True
 
 # Save checkpoint every X updates steps
-SAVE_STEPS = 2500
+SAVE_STEPS = 500
 
 # Log every X updates steps
-LOGGING_STEPS = 500
+LOGGING_STEPS = 100
 
 ################################################################################
 # SFT parameters

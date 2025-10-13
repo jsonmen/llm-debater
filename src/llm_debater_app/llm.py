@@ -1,7 +1,12 @@
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline, BitsAndBytesConfig
+from transformers import (
+    AutoModelForCausalLM,
+    AutoTokenizer,
+    pipeline,
+    BitsAndBytesConfig,
+)
 from config import USE_4BIT
-from peft import PeftModel 
+from peft import PeftModel
 
 
 def setup_llm_pipeline(model_path, device, base_model):
@@ -13,7 +18,7 @@ def setup_llm_pipeline(model_path, device, base_model):
 
     # Load tokenizer from adapter dir (it should match base)
     tokenizer = AutoTokenizer.from_pretrained(model_path)
-    
+
     # Load base model
     base_model_obj = AutoModelForCausalLM.from_pretrained(
         base_model,
@@ -21,13 +26,14 @@ def setup_llm_pipeline(model_path, device, base_model):
         device_map=device,
         trust_remote_code=False,
     )
-    
+
     # Load PEFT adapter on top
     model = PeftModel.from_pretrained(
         base_model_obj,
         model_path,
         device_map=device,
-    )  
+        ignore_mismatched_sizes=True,
+    )
 
     # Create text generation pipeline
     pipe = pipeline(
@@ -36,6 +42,7 @@ def setup_llm_pipeline(model_path, device, base_model):
         tokenizer=tokenizer,
     )
     return pipe
+
 
 def setup_messages(system_prompt: str | None = None) -> list:
     """
@@ -46,7 +53,10 @@ def setup_messages(system_prompt: str | None = None) -> list:
         messages.append({"role": "system", "content": system_prompt})
     return messages
 
-def llm_answer(user_prompt: str, messages: list, pipe, generation_args: dict) -> tuple[str, list]:
+
+def llm_answer(
+    user_prompt: str, messages: list, pipe, generation_args: dict
+) -> tuple[str, list]:
     """
     Returns llm answer and changed messages list (context)
     """

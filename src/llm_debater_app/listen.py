@@ -1,10 +1,11 @@
 import whisper
 
-def setup_stt_model(model_name: str):
+
+def setup_stt_model(model_name: str, device):
     """
     Load STT Whisper model
     """
-    model = whisper.load_model(model_name)
+    model = whisper.load_model(model_name, device=device)
     return model
 
 
