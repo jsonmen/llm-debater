@@ -1,6 +1,7 @@
+
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-
+This project is in archive right now i will return to it when i have some time
 ## Overview
 
 **Voice-Controlled LLM Debater** is an experimental beta application that leverages large language models (LLMs) for real-time debate simulations. Speak your argument, and the app uses an LLM to generate intelligent counter-arguments, responding via text-to-speech (TTS) for a natural, voice-driven conversation. Built with Python, it integrates speech recognition, LLM inference, and TTS to create an interactive debating partner-perfect for practicing rhetoric, exploring ideas, or just having fun with AI.
